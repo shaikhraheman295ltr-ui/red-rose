@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>🌹 Red Rose</title>
+  <meta name="description" content="A 3D red rose bouquet built entirely in Python (NumPy + OpenCV + FFmpeg).">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0305">
+  <meta property="og:title" content="Red Rose — a 3D Python animation">
+  <meta property="og:description" content="Three crimson roses and two buds, grown procedurally with Python, NumPy, OpenCV and FFmpeg.">
+  <meta property="og:type" content="website">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-top: #2a0910;
+      --bg-mid: #0c0406;
+      --bg-bot: #050203;
+      --text: #f5e9e6;
+      --muted: #d9b8b9;
+      --line: rgba(226, 87, 111, .20);
+      --accent: #e2576f;
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-r: env(safe-area-inset-right, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-l: env(safe-area-inset-left, 0px);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      overscroll-behavior-x: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    body {
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(700px 420px at 50% 18%, rgba(226, 87, 111, .09), transparent 72%),
+        radial-gradient(1200px 600px at 50% -10%, var(--bg-top), var(--bg-mid) 60%, var(--bg-bot));
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(1.25rem, var(--safe-t)) max(1.25rem, var(--safe-r)) max(1.25rem, var(--safe-b)) max(1.25rem, var(--safe-l));
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      overflow-wrap: break-word;
+    }
+
+    main { width: 100%; max-width: 960px; text-align: center; min-width: 0; }
+
+    h1 {
+      font-family: "Bodoni MT", Didot, "Palatino Linotype", Palatino, Georgia, serif;
+      font-size: clamp(2.2rem, 7vw, 4rem);
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: -.015em;
+      margin: 0 0 .55rem;
+    }
+
+    .tag { color: var(--muted); margin: 0 0 1.5rem; }
+
+    .stage {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: center;
+      background: rgba(255, 255, 255, .028);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 1.25rem;
+      text-align: left;
+      min-width: 0;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, .28);
+    }
+
+    @media (min-width: 720px) {
+      .stage { grid-template-columns: 300px 1fr; padding: 1.5rem; }
+    }
+
+    .preview {
+      display: block;
+      width: 100%;
+      max-width: min(250px, 72vw);
+      height: auto;
+      aspect-ratio: 9 / 16;
+      object-fit: contain;
+      border-radius: 14px;
+      border: 1px solid rgba(226, 87, 111, .28);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, .55);
+      margin-inline: auto;
+      background: #040102;
+    }
+
+    ul { margin: .5rem 0 1rem; padding-left: 1.1rem; color: #e4cfcd; }
+    li { margin: .25rem 0; }
+    li::marker { color: var(--accent); }
+
+    code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    code { font-size: .92em; }
+
+    pre {
+      background: #13070a;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: .85rem 1rem;
+      margin: .5rem 0 0;
+      max-width: 100%;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+      text-align: left;
+      font-size: .9rem;
+      line-height: 1.5;
+      color: #f1dedb;
+      white-space: pre;
+    }
+
+    .note { color: #c9a9ab; margin: .5rem 0 0; font-size: .9rem; }
+    .actions { display: flex; gap: .75rem; flex-wrap: wrap; justify-content: center; margin-top: 1rem; }
+
+    a { color: #f08b9c; }
+
+    a.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      text-decoration: none;
+      padding: .65rem 1.15rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 1rem;
+      border: 1px solid rgba(226, 87, 111, .42);
+      color: #f8ecea;
+      background: rgba(226, 87, 111, .10);
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      transition: transform 120ms ease-out, filter 120ms ease-out, background 120ms ease-out;
+    }
+
+    a.btn.primary { background: var(--accent); color: #24060c; border-color: var(--accent); }
+    a.btn:active { transform: scale(.97); }
+    a.btn:focus-visible { outline: 2px solid #ffd5dc; outline-offset: 3px; }
+
+    @media (hover: hover) and (pointer: fine) {
+      a.btn:hover { filter: brightness(1.1); }
+    }
+
+    @media (max-width: 360px) {
+      .actions { flex-direction: column; align-items: stretch; }
+      .actions a.btn { width: 100%; }
+    }
+
+    footer { color: #b18c90; font-size: .85rem; margin-top: 1.5rem; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+      a.btn:active { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>🌹 Red Rose</h1>
+    <p class="tag">A 3D red rose bouquet built entirely in Python.</p>
+
+    <section class="stage" aria-label="Red Rose project overview">
+      <img class="preview" src="assets/preview.gif" width="270" height="480"
+           alt="Looping rendered preview of three crimson roses and two buds" decoding="async">
+      <div>
+        <ul>
+          <li>Three full crimson roses and two buds, grown from golden-angle petal spirals</li>
+          <li>Velvet petals with dark throats, rolled lips, fine veins and ruffled edges</li>
+          <li>Green sepals, thorny stems and serrated leaves</li>
+          <li>Grain-by-grain petal reveal, a slow bloom, light streaks and a gentle camera orbit</li>
+          <li>1440 × 2560 (QHD) vertical, 30 fps, 14 s; <code>--width 540</code> for a quick render</li>
+        </ul>
+        <pre><code>python rose.py                # render rose.mp4
+python rose.py --width 540    # smaller, quicker render
+python rose.py --preview      # three still frames
+python terminal_play.py       # play inside the terminal</code></pre>
+        <p class="note">
+          Needs Python 3.10+, NumPy, OpenCV and FFmpeg. No web app — this page showcases the rendered output.
+        </p>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/shaikhraheman295ltr-ui/red-rose">View source on GitHub</a>
+          <a class="btn" href="assets/preview.gif">Open preview GIF</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>3D scene and render developed by Suhail Khan.</footer>
+  </main>
+</body>
+</html>
